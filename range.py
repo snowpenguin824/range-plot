@@ -64,12 +64,13 @@ if(end>len(dg)):
 fi_dg = dg[(dg['index'] > start) & (dg['index'] < end)]
 fi_peaks=peaks[(peaks["index"]>start) & (peaks["index"]<end)]
 
-print(fi_peaks)
+#print(fi_peaks)
 
 number_space=len(fi_peaks)
-avg_space=(max(fi_peaks["index"])-min(fi_peaks["index"]))/number_space
 
-print(number_space, avg_space)
+if(number_space>0):
+    avg_space=(max(fi_peaks["index"])-min(fi_peaks["index"]))/number_space
+    #print(number_space, avg_space)
 
 source = ColumnDataSource(fi_dg)
 
@@ -112,7 +113,8 @@ p1.legend.location = "top_left"
 streamlit_bokeh(p1, use_container_width=False)
 
 st.write("Number of Peaks:", number_space)
-st.write("Average Interval of Peaks", round(avg_space))
+if(number_space>0):
+    st.write("Average Interval of Peaks", round(avg_space))
 
 #def handle_button_click(start):
 #    start=start+range/2
