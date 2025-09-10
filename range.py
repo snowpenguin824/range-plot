@@ -25,44 +25,86 @@ st.set_page_config(
 
 dg=pd.read_csv("data_m.csv")
 peaks=pd.read_csv("peak.csv")
-#print(len(dg))
-
-#print(peaks)
-
-# Initialize the counter in session state if it doesn't exist
+# Initialize session state for the slider value
 if 'start' not in st.session_state:
-    st.session_state.start = 0
+    st.session_state.start = 0  # Default value
+
+if 'range' not in st.session_state:
+    st.session_state.range = 5000  # Default value
 
 
+# Display current value
+#st.write(f"Current value: {st.session_state.slider_value}")
 
-col1, col2 = st.columns(2)
+# Create columns for the buttons to display them side by side
+col1, col2, col3, col4 = st.columns([1, 1,1,1])
 
 with col1:
-    start = st.slider("Select a start", min_value=0, max_value=(len(dg)),value=0, step=1000 )
-
+    # Decrease button
+    if st.button("Backward"):
+        st.session_state.start -= st.session_state.range/2
+        if st.session_state.start < 0:
+            st.session_state.start = 0
+        if st.session_state.start > int(len(dg)):
+            st.session_state.start = int(len(dg))
 
 with col2:
-    range = st.slider("Select a range", min_value=0, max_value=15000, value=5000, step=1000)
-
-#current_start=start
-
-
-    
-    
-
-
-# Display the button and link it to the function
+    # Increase button
+    if st.button("Forward"):
+        st.session_state.start += st.session_state.range/2
+        if st.session_state.start < 0:
+            st.session_state.start = 0
+        if st.session_state.start > int(len(dg)):
+            st.session_state.start = int(len(dg))
 
 
+with col3: 
+# Slider that reflects the session state value
+    start = st.slider(
+        "Select a START:",
+        min_value=0,
+        max_value=int(len(dg)),
+        value=int(st.session_state.start),
+        step=int(st.session_state.range/2), 
+        key="slider_widget"
+    )
+
+    # Update session state when slider is moved manually
+    if start != st.session_state.start:
+        st.session_state.start = start
+
+    # Optional: Add some constraints to prevent going beyond min/max
+    if st.session_state.start < 0:
+        st.session_state.start = 0
+    if st.session_state.start > int(len(dg)):
+        st.session_state.start = int(len(dg))
+
+    # Display the updated value
+    #st.write(f"Updated value: {st.session_state.slider_value}")
+
+with col4:
+    range = st.slider("Select a RANGE", min_value=0, max_value=15000, value=st.session_state.range, step=1000, key="slider_widget2")
+    # Update session state when slider is moved manually
+    if range != st.session_state.range:
+        st.session_state.range = range
+
+    # Optional: Add some constraints to prevent going beyond min/max
+    if st.session_state.range < 0:
+        st.session_state.range = 0
+    if st.session_state.range > 15000:
+        st.session_state.range = 15000
 
 
-end=start+range
+
+
+
+end=st.session_state.start+st.session_state.range
 
 if(end>len(dg)):
     end=len(dg)
 
-fi_dg = dg[(dg['index'] > start) & (dg['index'] < end)]
-fi_peaks=peaks[(peaks["index"]>start) & (peaks["index"]<end)]
+fi_dg = dg[(dg['index'] > st.session_state.start) & (dg['index'] < end)]
+fi_peaks=peaks[(peaks["index"]>st.session_state.start) & (peaks["index"]<end)]
 
 #print(fi_peaks)
 
@@ -89,7 +131,7 @@ p1 = figure(
 p1.line(x='index', y='value', source=source, legend_label="value", line_width=2, color="#3a64d6")
 p1.scatter(x='index', y='Top', source=source, legend_label="Bottom",size=6, color="#82c8e5")
 
-p1.xaxis.axis_label = "ID"
+#p1.xaxis.axis_label = "ID"
 p1.xaxis.formatter = NumeralTickFormatter(format="0,000")
 
 # 4. Define tooltips
